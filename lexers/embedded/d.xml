@@ -18,8 +18,9 @@
       <rule pattern="/\*[\s\S]*?\*/">
         <token type="CommentMultiline"/>
       </rule>
-      <rule pattern="/\+[\s\S]*?\+/">
+      <rule pattern="/\+">
         <token type="CommentMultiline"/>
+        <push state="nested-comment"/>
       </rule>
       <rule words="asm assert body break case cast catch continue default debug delete do else finally for foreach foreach_reverse goto if in invariant is macro mixin new out pragma return super switch this throw try typeid typeof version while with" suffix="\b">
         <token type="Keyword"/>
@@ -74,13 +75,37 @@
         </bygroups>
         <push state="import"/>
       </rule>
-      <rule pattern="[qr]?&#34;(\\\\|\\&#34;|[^&#34;])*&#34;[cwd]?">
+      <rule pattern="r&#34;[^&#34;]*&#34;[cwd]?">
+        <token type="LiteralString"/>
+      </rule>
+      <rule pattern="x&#34;[\s\da-fA-F_]*&#34;[cwd]?">
+        <token type="LiteralString"/>
+      </rule>
+      <rule pattern="q&#34;\((?&gt;[^\(\)]+|\((?&lt;n&gt;)|\)(?&lt;-n&gt;))*(?(n)(?!))\)&#34;[cwd]?">
+        <token type="LiteralString"/>
+      </rule>
+      <rule pattern="q&#34;\[(?&gt;[^\[\]]+|\[(?&lt;n&gt;)|\](?&lt;-n&gt;))*(?(n)(?!))\]&#34;[cwd]?">
+        <token type="LiteralString"/>
+      </rule>
+      <rule pattern="q&#34;\{(?&gt;[^\{\}]+|\{(?&lt;n&gt;)|\}(?&lt;-n&gt;))*(?(n)(?!))\}&#34;[cwd]?">
+        <token type="LiteralString"/>
+      </rule>
+      <rule pattern="q&#34;&lt;(?&gt;[^&lt;&gt;]+|&lt;(?&lt;n&gt;)|&gt;(?&lt;-n&gt;))*(?(n)(?!))&gt;&#34;[cwd]?">
+        <token type="LiteralString"/>
+      </rule>
+      <rule pattern="q&#34;([^\W\d]\w*)\n(?:[\s\S]*?\n)?\1&#34;[cwd]?">
+        <token type="LiteralString"/>
+      </rule>
+      <rule pattern="q&#34;([^\w\s(\[{&lt;])[\s\S]*?\1&#34;[cwd]?">
+        <token type="LiteralString"/>
+      </rule>
+      <rule pattern="&#34;(\\\\|\\&#34;|[^&#34;])*&#34;[cwd]?">
         <token type="LiteralString"/>
       </rule>
       <rule pattern="(`)([^`]*)(`)[cwd]?">
         <token type="LiteralString"/>
       </rule>
-      <rule pattern="&#39;\\.&#39;|&#39;[^\\]&#39;|&#39;\\u[0-9a-fA-F]{4}&#39;">
+      <rule pattern="&#39;(?:[^\\]|\\(?:.|x[0-9a-fA-F]{2}|[0-7]{2,3}|u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8}|&amp;\w+;))&#39;">
         <token type="LiteralStringChar"/>
       </rule>
       <rule pattern="(\.)((?:[^\W\d]|\$)[\w$]*)">
@@ -115,6 +140,22 @@
       </rule>
       <rule pattern="\n">
         <token type="Text"/>
+      </rule>
+    </state>
+    <state name="nested-comment">
+      <rule pattern="[^+/]+">
+        <token type="CommentMultiline"/>
+      </rule>
+      <rule pattern="/\+">
+        <token type="CommentMultiline"/>
+        <push/>
+      </rule>
+      <rule pattern="\+/">
+        <token type="CommentMultiline"/>
+        <pop depth="1"/>
+      </rule>
+      <rule pattern="[+/]">
+        <token type="CommentMultiline"/>
       </rule>
     </state>
     <state name="class">
