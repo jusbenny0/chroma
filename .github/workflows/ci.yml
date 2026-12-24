@@ -1,7 +1,7 @@
 on:
   push:
     branches:
-      - master
+      - 'ci/**'
   pull_request:
 name: CI
 jobs:
